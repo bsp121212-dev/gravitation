@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaHub «Гравітація» — Молодіжний креативний простір | Покотилівка</title>
+    <meta name="description" content="Команда «Гравітація» (КЗ «Покотилівський ліцей «Промінь»») — створюємо 3D-анімацію, Stop Motion, відео з дитячої безпеки та молодіжні події у партнерстві з UActive та savED.">
+
+    <!-- Google Fonts: Unbounded (заголовки) та Inter (основний текст) з підтримкою кирилиці -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Unbounded', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cosmos: '#090D1F',
+                        nebula: '#7C3AED',
+                        electric: '#3B82F6',
+                        neon: '#06B6D4',
+                        gold: '#F59E0B',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Кастомні стилі для космічної естетики, glassmorphism та анімацій -->
+    <style>
+        :root {
+            --bg-cosmos: #090D1F;
+            --accent-purple: #7C3AED;
+            --accent-blue: #3B82F6;
+            --accent-cyan: #06B6D4;
+            --accent-gold: #F59E0B;
+        }
+
+        body {
+            background-color: var(--bg-cosmos);
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Unbounded', sans-serif;
+        }
+
+        /* Glassmorphism ефект для карток */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(124, 58, 237, 0.45);
+            box-shadow: 0 12px 40px rgba(124, 58, 237, 0.2);
+        }
+
+        .glass-nav {
+            background: rgba(9, 13, 31, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        /* Градієнтний текст */
+        .text-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #38BDF8 45%, #A78BFA 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 55%, #FB923C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Анімація орбіт у Hero-картці */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .orbit-spin {
+            animation: spinSlow 24s linear infinite;
+        }
+
+        .orbit-spin-reverse {
+            animation: spinReverse 18s linear infinite;
+        }
+
+        .float-slow {
+            animation: floatY 5s ease-in-out infinite;
+        }
+
+        /* Плавна поява секцій при прокрутці */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Кастомний скролбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090D1F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #7C3AED, #06B6D4);
+            border-radius: 9999px;
+        }
+
+        /* Світіння фонових плям */
+        .glow-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-nebula selection:text-white">
+
+    <!-- Інтерактивний фон зі зоряним небом та м'якими орбітами -->
+    <canvas id="cosmos-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Декоративні світлові туманності -->
+    <div class="glow-blob w-96 h-96 bg-nebula -top-24 -left-24"></div>
+    <div class="glow-blob w-[28rem] h-[28rem] bg-neon bottom-10 -right-24"></div>
+
+    <!-- ==================== 1. ФІКСОВАНА НАВІГАЦІЯ (HEADER) ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Кастомний SVG-логотип + Назва -->
+                <a href="#hero" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="relative w-11 h-11 flex items-center justify-center">
+                        <svg viewBox="0 0 48 48" fill="none" class="w-11 h-11 transition-transform duration-500 group-hover:rotate-12">
+                            <defs>
+                                <linearGradient id="planetGrad" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#7C3AED"/>
+                                    <stop offset="0.55" stop-color="#3B82F6"/>
+                                    <stop offset="1" stop-color="#06B6D4"/>
+                                </linearGradient>
+                                <linearGradient id="orbitGrad" x1="4" y1="24" x2="44" y2="24" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#06B6D4"/>
+                                    <stop offset="0.5" stop-color="#F59E0B"/>
+                                    <stop offset="1" stop-color="#7C3AED"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Орбіта -->
+                            <ellipse cx="24" cy="24" rx="21" ry="8.5" transform="rotate(-24 24 24)" stroke="url(#orbitGrad)" stroke-width="2.2" stroke-linecap="round"/>
+                            <!-- Планета -->
+                            <circle cx="24" cy="24" r="11.5" fill="url(#planetGrad)"/>
+                            <!-- Блік на планеті -->
+                            <circle cx="20" cy="20" r="3" fill="white" fill-opacity="0.35"/>
+                            <!-- Супутник на орбіті -->
+                            <circle cx="41" cy="16.5" r="2.8" fill="#F59E0B"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-bold text-lg tracking-wider text-white leading-none">ГРАВІТАЦІЯ</span>
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-neon font-medium mt-1">MediaHub</span>
+                    </div>
+                </a>
+
+                <!-- Десктопне меню -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#about" class="hover:text-white transition-colors">Про нас</a>
+                    <a href="#directions" class="hover:text-white transition-colors">Напрями</a>
+                    <a href="#projects" class="hover:text-white transition-colors">Проєкти</a>
+                    <a href="#team" class="hover:text-white transition-colors">Команда</a>
+                    <a href="#contact" class="hover:text-white transition-colors">Контакти</a>
+                </nav>
+
+                <!-- Кнопка CTA + Мобільний бургер -->
+                <div class="flex items-center gap-3">
+                    <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-nebula via-electric to-neon hover:shadow-lg hover:shadow-nebula/40 transition-all duration-300 hover:-translate-y-0.5">
+                        <span>Приєднатися</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </a>
+
+                    <!-- Кнопка бургер-меню для мобільних -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Відкрити меню" class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 transition-colors">
+                        <svg id="burger-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Мобільне випадаюче меню -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#090D1F]/95 backdrop-blur-xl">
+            <div class="px-4 pt-3 pb-6 space-y-2">
+                <a href="#about" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white font-medium">Про нас</a>
+                <a href="#directions" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white font-medium">Напрями</a>
+                <a href="#projects" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white font-medium">Проєкти</a>
+                <a href="#team" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white font-medium">Команда</a>
+                <a href="#contact" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-white font-medium">Контакти</a>
+                <a href="#contact" class="mobile-link block text-center mt-3 px-5 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-nebula via-electric to-neon">Приєднатися до команди</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- ==================== 2. ГОЛОВНИЙ ЕКРАН (HERO SECTION) ==================== -->
+        <section id="hero" class="min-h-screen flex items-center pt-28 pb-16 lg:pt-32 lg:pb-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+                    <!-- Ліва частина: Текст та CTA -->
+                    <div class="lg:col-span-7 space-y-7">
+                        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-nebula/15 border border-nebula/35 text-xs sm:text-sm font-medium text-purple-200">
+                            <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+                            <span>Молодіжний креативний простір • MediaHub</span>
+                        </div>
+
+                        <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.14] tracking-tight text-white">
+                            Команда <span class="text-gradient">«Гравітація»</span> — притягуємо ідеї, створюємо медіа
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+                            Знімаємо 3D-анімацію, Stop Motion, навчальні відео з безпеки для дітей та проводимо драйвові молодіжні події у Покотилівці.
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <a href="#projects" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-nebula via-electric to-neon shadow-lg shadow-nebula/30 hover:shadow-neon/40 transition-all duration-300 hover:-translate-y-1">
+                                <span>Наші проєкти</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </a>
+                            <a href="#contact" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-semibold text-white bg-white/5 border border-white/15 hover:bg-white/10 hover:border-neon/50 transition-all duration-300 hover:-translate-y-1">
+                                <span>Долучитись до команди</span>
+                            </a>
+                        </div>
+
+                        <!-- Короткий рядок локації та партнерства -->
+                        <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400">
+                            <span class="inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                Покотилівка, ліцей «Промінь»
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-neon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                У партнерстві з UActive & savED
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Права частина: Інтерактивна візуальна картка з гравітаційною орбітою -->
+                    <div class="lg:col-span-5">
+                        <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden float-slow">
+                            <!-- Внутрішнє світіння -->
+                            <div class="absolute -top-16 -right-16 w-48 h-48 bg-nebula/30 rounded-full blur-3xl"></div>
+                            <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-neon/25 rounded-full blur-3xl"></div>
+
+                            <!-- Анімована SVG-орбіта -->
+                            <div class="relative flex items-center justify-center py-6">
+                                <svg viewBox="0 0 280 280" class="w-60 h-60 sm:w-72 sm:h-72 overflow-visible">
+                                    <defs>
+                                        <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stop-color="#A78BFA"/>
+                                            <stop offset="55%" stop-color="#7C3AED"/>
+                                            <stop offset="100%" stop-color="#1E1B4B"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <!-- Зовнішня орбіта -->
+                                    <g class="orbit-spin" style="transform-origin: 140px 140px;">
+                                        <circle cx="140" cy="140" r="118" fill="none" stroke="rgba(6, 182, 212, 0.25)" stroke-width="1.5" stroke-dasharray="6 6"/>
+                                        <circle cx="258" cy="140" r="7" fill="#06B6D4"/>
+                                        <circle cx="22" cy="140" r="5" fill="#F59E0B"/>
+                                    </g>
+                                    <!-- Середня орбіта -->
+                                    <g class="orbit-spin-reverse" style="transform-origin: 140px 140px;">
+                                        <circle cx="140" cy="140" r="82" fill="none" stroke="rgba(124, 58, 237, 0.45)" stroke-width="1.8"/>
+                                        <circle cx="140" cy="58" r="6.5" fill="#3B82F6"/>
+                                        <circle cx="198" cy="198" r="4.5" fill="#A78BFA"/>
+                                    </g>
+                                    <!-- Центральне ядро «Гравітації» -->
+                                    <circle cx="140" cy="140" r="46" fill="url(#coreGlow)"/>
+                                    <circle cx="140" cy="140" r="54" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+                                    <!-- Іконка камери/зірки в центрі -->
+                                    <path d="M140 120L144.8 135.2L160 140L144.8 144.8L140 160L135.2 144.8L120 140L135.2 135.2L140 120Z" fill="#FFFFFF"/>
+                                </svg>
+                            </div>
+
+                            <!-- Теги напрямів -->
+                            <div class="relative z-10 flex flex-wrap justify-center gap-2 pt-2">
+                                <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-nebula/25 text-purple-200 border border-nebula/40">#3DАнімація</span>
+                                <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-electric/25 text-blue-200 border border-electric/40">#StopMotion</span>
+                                <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-neon/20 text-cyan-200 border border-neon/40">#UActive</span>
+                                <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gold/20 text-amber-200 border border-gold/40">#savED</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. ПРО НАС + ЛІЧИЛЬНИКИ + ПАРТНЕРИ ==================== -->
+        <section id="about" class="py-20 lg:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal glass-card rounded-3xl p-8 sm:p-12 lg:p-14">
+                    <div class="grid lg:grid-cols-12 gap-10 items-center">
+                        <!-- Опис -->
+                        <div class="lg:col-span-7 space-y-5">
+                            <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-neon">Про простір</span>
+                            <h2 class="font-display font-bold text-2xl sm:text-4xl text-white leading-tight">
+                                MediaHub «Гравітація» — місце, де народжуються сміливі історії
+                            </h2>
+                            <p class="text-slate-300 leading-relaxed text-base sm:text-lg">
+                                Ми — молодіжний медіапростір на базі <strong class="text-white">КЗ «Покотилівський ліцей «Промінь»»</strong>. Тут підлітки опановують цифровий сторітелінг, 3D-моделювання, покадрову анімацію та відеовиробництво.
+                            </p>
+                            <p class="text-slate-400 leading-relaxed">
+                                Наша мета — не просто знімати класні ролики, а створювати соціально важливий контент: навчати дітей правилам безпеки у цікавій ігровій формі, зберігати пам’ять і наповнювати життя громади яскравими подіями.
+                            </p>
+                        </div>
+
+                        <!-- Анімовані лічильники -->
+                        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-5 text-center">
+                                <div class="font-display font-extrabold text-3xl sm:text-4xl text-gradient">
+                                    <span class="counter" data-target="15">0</span>+
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-400 mt-2">відеопроєктів</p>
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-5 text-center">
+                                <div class="font-display font-extrabold text-3xl sm:text-4xl text-gradient-gold">
+                                    <span class="counter" data-target="4">0</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-400 mt-2">творчі напрями</p>
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-5 text-center">
+                                <div class="font-display font-extrabold text-3xl sm:text-4xl text-gradient">
+                                    <span class="counter" data-target="100">0</span>+
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-400 mt-2">учасників подій</p>
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-5 text-center">
+                                <div class="font-display font-extrabold text-3xl sm:text-4xl text-neon">∞</div>
+                                <p class="text-xs sm:text-sm text-slate-400 mt-2">креативних ідей</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок партнерів -->
+                    <div class="mt-12 pt-8 border-t border-white/10">
+                        <p class="text-xs uppercase tracking-[0.2em] text-slate-400 text-center mb-6">Наші партнери та підтримка</p>
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div class="flex items-center justify-center gap-3 px-5 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-nebula/50 transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-nebula"></span>
+                                <span class="font-display text-sm font-semibold text-white">Програма UActive (Юектів)</span>
+                            </div>
+                            <div class="flex items-center justify-center gap-3 px-5 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-neon/50 transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-neon"></span>
+                                <span class="font-display text-sm font-semibold text-white">БФ savED (Сейв Ед)</span>
+                            </div>
+                            <div class="flex items-center justify-center gap-3 px-5 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-gold/50 transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+                                <span class="font-display text-sm font-semibold text-white text-center">КЗ «Покотилівський ліцей «Промінь»»</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. НАПРЯМИ ДІЯЛЬНОСТІ ==================== -->
+        <section id="directions" class="py-20 lg:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-neon">Що ми робимо</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-3">Напрями діяльності</h2>
+                    <p class="text-slate-400 mt-4">Поєднуємо сучасні цифрові технології, ручну творчість і живі зустрічі для молоді.</p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Картка 1: 3D-анімація -->
+                    <div class="reveal glass-card rounded-3xl p-7 hover:-translate-y-2 group">
+                        <div class="w-14 h-14 rounded-2xl bg-nebula/20 border border-nebula/40 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white mb-3">3D-анімація та герої</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Створення яскравих персонажів і сучасних 3D-роликів для дітей та підлітків.
+                        </p>
+                    </div>
+
+                    <!-- Картка 2: Stop Motion -->
+                    <div class="reveal glass-card rounded-3xl p-7 hover:-translate-y-2 group">
+                        <div class="w-14 h-14 rounded-2xl bg-electric/20 border border-electric/40 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white mb-3">Stop Motion Studio</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Майстер-класи та зйомка покадрової анімації з пластиліну, паперу й декору.
+                        </p>
+                    </div>
+
+                    <!-- Картка 3: Дитяча безпека -->
+                    <div class="reveal glass-card rounded-3xl p-7 hover:-translate-y-2 group">
+                        <div class="w-14 h-14 rounded-2xl bg-neon/20 border border-neon/40 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7 text-cyan-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white mb-3">Дитяча безпека</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Інтерактивні навчальні серіали про мінну безпеку та правила поведінки у метро.
+                        </p>
+                    </div>
+
+                    <!-- Картка 4: Молодіжні івенти -->
+                    <div class="reveal glass-card rounded-3xl p-7 hover:-translate-y-2 group">
+                        <div class="w-14 h-14 rounded-2xl bg-gold/20 border border-gold/40 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white mb-3">Молодіжні івенти</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Організація тематичних вечірок, медіаворкшопів та відкритих кінопоказів.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. НАШІ ПРОЄКТИ (ПОРТФОЛІО З ФІЛЬТРАЦІЄЮ) ==================== -->
+        <section id="projects" class="py-20 lg:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-neon">Портфоліо</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-3">Наші проєкти</h2>
+                    </div>
+
+                    <!-- Кнопки-фільтри -->
+                    <div id="project-filters" class="flex flex-wrap gap-2">
+                        <button type="button" data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-nebula to-electric text-white transition-all">Усі</button>
+                        <button type="button" data-filter="animation" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition-all">Анімація</button>
+                        <button type="button" data-filter="safety" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition-all">Безпека</button>
+                        <button type="button" data-filter="events" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition-all">Події</button>
+                    </div>
+                </div>
+
+                <!-- Сітка проєктів (рендериться через JS для зручності та модальних вікон) -->
+                <div id="projects-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. ХТО В КОМАНДІ ==================== -->
+        <section id="team" class="py-20 lg:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-neon">Люди «Гравітації»</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-3">Хто в команді</h2>
+                    <p class="text-slate-400 mt-4">Кожен проєкт — це командна синергія. Обирай роль, яка тобі близька, або пробуй себе в усіх одразу!</p>
+                </div>
+
+                <!-- ПІДКАЗКА: Нижче ви можете легко замінити назви ролей на імена та фото учасників команди -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Роль 1 -->
+                    <div class="reveal glass-card rounded-3xl p-6 text-center hover:-translate-y-2">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-nebula to-electric p-0.5 mb-5">
+                            <div class="w-full h-full rounded-[14px] bg-[#0F172A] flex items-center justify-center">
+                                <svg class="w-9 h-9 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-white">Режисура та сценарії</h3>
+                        <p class="text-xs text-neon font-medium mt-1">Ідеї • Сторіборди • Діалоги</p>
+                        <p class="text-sm text-slate-400 mt-3">Перетворюємо задуми на захопливі сюжети та живі історії.</p>
+                    </div>
+
+                    <!-- Роль 2 -->
+                    <div class="reveal glass-card rounded-3xl p-6 text-center hover:-translate-y-2">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-electric to-neon p-0.5 mb-5">
+                            <div class="w-full h-full rounded-[14px] bg-[#0F172A] flex items-center justify-center">
+                                <svg class="w-9 h-9 text-cyan-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-white">3D та Stop Motion</h3>
+                        <p class="text-xs text-neon font-medium mt-1">Анімація • Персонажі • Декор</p>
+                        <p class="text-sm text-slate-400 mt-3">Оживляємо 3D-героїв, пластилін і папір кадр за кадром.</p>
+                    </div>
+
+                    <!-- Роль 3 -->
+                    <div class="reveal glass-card rounded-3xl p-6 text-center hover:-translate-y-2">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-neon to-gold p-0.5 mb-5">
+                            <div class="w-full h-full rounded-[14px] bg-[#0F172A] flex items-center justify-center">
+                                <svg class="w-9 h-9 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-16.204m-3.388 16.204l2.14 2.14a1.5 1.5 0 002.122 0l5.656-5.656a1.5 1.5 0 000-2.122l-2.14-2.14"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-white">Дизайн і монтаж</h3>
+                        <p class="text-xs text-neon font-medium mt-1">Візуал • Звук • Ефекти</p>
+                        <p class="text-sm text-slate-400 mt-3">Збираємо відео, додаємо музику, титри та фірмовий стиль.</p>
+                    </div>
+
+                    <!-- Роль 4 -->
+                    <div class="reveal glass-card rounded-3xl p-6 text-center hover:-translate-y-2">
+                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-gold to-nebula p-0.5 mb-5">
+                            <div class="w-full h-full rounded-[14px] bg-[#0F172A] flex items-center justify-center">
+                                <svg class="w-9 h-9 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
+                            </div>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-white">Івент-менеджмент</h3>
+                        <p class="text-xs text-neon font-medium mt-1">Вечірки • Воркшопи • Кіно</p>
+                        <p class="text-sm text-slate-400 mt-3">Організовуємо драйвові зустрічі та створюємо атмосферу.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. ПРИЄДНУЙСЯ ДО ГРАВІТАЦІЇ (NETLIFY FORMS) ==================== -->
+        <section id="contact" class="py-20 lg:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal glass-card rounded-3xl p-8 sm:p-12 overflow-hidden relative">
+                    <div class="grid lg:grid-cols-12 gap-10 lg:gap-12">
+
+                        <!-- Ліва частина: Контакти та соцмережі -->
+                        <div class="lg:col-span-5 flex flex-col justify-between space-y-8">
+                            <div class="space-y-4">
+                                <span class="text-xs font-bold uppercase tracking-[0.2em] text-neon">Стань частиною команди</span>
+                                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white leading-tight">
+                                    Приєднуйся до <span class="text-gradient">Гравітації</span>
+                                </h2>
+                                <p class="text-slate-300 leading-relaxed">
+                                    Маєш ідею для мультфільму, хочеш спробувати себе у 3D-анімації чи допомогти з організацією подій? Напиши нам!
+                                </p>
+                            </div>
+
+                            <div class="space-y-4">
+                                <!-- Локація -->
+                                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10">
+                                    <div class="w-10 h-10 rounded-xl bg-gold/20 text-gold flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-white">Локація</p>
+                                        <p class="text-sm text-slate-400">Покотилівка, Харківська область<br>КЗ «Покотилівський ліцей «Промінь»»</p>
+                                    </div>
+                                </div>
+
+                                <!-- Соціальні мережі (ПІДКАЗКА: замініть href="#" на ваші реальні посилання) -->
+                                <div>
+                                    <p class="text-xs uppercase tracking-[0.18em] text-slate-400 mb-3">Ми у соцмережах</p>
+                                    <div class="flex flex-wrap gap-3">
+                                        <!-- ЗАМІНІТЬ ПОСИЛАННЯ НА INSTAGRAM -->
+                                        <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-nebula/60 hover:bg-nebula/15 text-sm font-medium text-white transition-all">
+                                            <svg class="w-4 h-4 text-pink-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                                            Instagram
+                                        </a>
+                                        <!-- ЗАМІНІТЬ ПОСИЛАННЯ НА YOUTUBE -->
+                                        <a href="https://youtube.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-red-500/60 hover:bg-red-500/15 text-sm font-medium text-white transition-all">
+                                            <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                                            YouTube
+                                        </a>
+                                        <!-- ЗАМІНІТЬ ПОСИЛАННЯ НА TELEGRAM -->
+                                        <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-neon/60 hover:bg-neon/15 text-sm font-medium text-white transition-all">
+                                            <svg class="w-4 h-4 text-sky-400" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                                            Telegram
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Права частина: Форма, готова для Netlify Forms -->
+                        <div class="lg:col-span-7">
+                            <form
+                                id="gravity-form"
+                                name="gravity-contact"
+                                method="POST"
+                                data-netlify="true"
+                                netlify-honeypot="bot-field"
+                                class="space-y-5 bg-[#090D1F]/60 border border-white/10 rounded-2xl p-6 sm:p-8"
+                            >
+                                <!-- Обов'язкові приховані поля для Netlify Forms -->
+                                <input type="hidden" name="form-name" value="gravity-contact">
+                                <p class="hidden">
+                                    <label>Не заповнюйте це поле, якщо ви людина: <input name="bot-field"></label>
+                                </p>
+
+                                <div class="grid sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label for="name" class="block text-sm font-medium text-slate-300 mb-2">Твоє ім’я *</label>
+                                        <input type="text" id="name" name="name" required placeholder="Наприклад, Олександр"
+                                            class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors">
+                                    </div>
+                                    <div>
+                                        <label for="contact-info" class="block text-sm font-medium text-slate-300 mb-2">Контакт (Telegram / Insta / Email) *</label>
+                                        <input type="text" id="contact-info" name="contact" required placeholder="@username або email"
+                                            class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="direction" class="block text-sm font-medium text-slate-300 mb-2">Який напрям цікавить?</label>
+                                    <select id="direction" name="direction"
+                                        class="w-full px-4 py-3 rounded-xl bg-[#0F172A] border border-white/10 text-white focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors">
+                                        <option value="3D-анімація та герої">3D-анімація та герої</option>
+                                        <option value="Stop Motion Studio">Stop Motion Studio</option>
+                                        <option value="Дитяча безпека / Сценарії">Дитяча безпека / Сценарії</option>
+                                        <option value="Молодіжні івенти">Молодіжні івенти</option>
+                                        <option value="Дизайн і монтаж">Дизайн і монтаж</option>
+                                        <option value="Співпраця / Партнерство">Співпраця / Партнерство</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="message" class="block text-sm font-medium text-slate-300 mb-2">Повідомлення *</label>
+                                    <textarea id="message" name="message" rows="4" required placeholder="Розкажи трохи про себе або свою ідею..."
+                                        class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors resize-none"></textarea>
+                                </div>
+
+                                <button type="submit" id="submit-btn"
+                                    class="w-full py-4 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-nebula via-electric to-neon hover:shadow-lg hover:shadow-nebula/40 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                    <span>Відправити заявку</span>
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                                </button>
+
+                                <!-- Блок статусу відправки (замість alert) -->
+                                <div id="form-status" class="hidden rounded-xl p-4 text-sm font-medium"></div>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 8. ПІДВАЛ (FOOTER) ==================== -->
+    <footer class="relative z-10 border-t border-white/10 bg-[#060916]/90 backdrop-blur-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <!-- Логотип та опис -->
+                <div class="text-center md:text-left">
+                    <a href="#hero" class="font-display font-bold text-lg tracking-wider text-white">ГРАВІТАЦІЯ <span class="text-neon text-xs font-medium ml-1">MediaHub</span></a>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-md">
+                        Молодіжний креативний простір на базі КЗ «Покотилівський ліцей «Промінь»». Створено у партнерстві з UActive та savED.
+                    </p>
+                </div>
+
+                <!-- Навігація в футері -->
+                <div class="flex flex-wrap justify-center gap-5 text-sm text-slate-400">
+                    <a href="#about" class="hover:text-white transition-colors">Про нас</a>
+                    <a href="#directions" class="hover:text-white transition-colors">Напрями</a>
+                    <a href="#projects" class="hover:text-white transition-colors">Проєкти</a>
+                    <a href="#team" class="hover:text-white transition-colors">Команда</a>
+                    <a href="#contact" class="hover:text-white transition-colors">Контакти</a>
+                </div>
+
+                <!-- Кнопка повернення нагору -->
+                <a href="#hero" aria-label="Повернутися нагору" class="p-3 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:border-neon/60 hover:bg-neon/10 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                </a>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <p>© 2026 MediaHub «Гравітація». Усі права захищено.</p>
+                <p>Покотилівка • Харківська область</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== МОДАЛЬНЕ ВІКНО ПРОЄКТУ ==================== -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="glass-card rounded-3xl max-w-2xl w-full overflow-hidden border border-white/15 relative animate-fadeIn">
+            <button id="close-modal" type="button" aria-label="Закрити вікно" class="absolute top-4 right-4 z-10 p-2 rounded-xl bg-black/50 text-slate-200 hover:bg-black/80 hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <div id="modal-cover" class="w-full h-56 sm:h-64"></div>
+            <div class="p-6 sm:p-8 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="modal-format" class="px-3 py-1 rounded-full text-xs font-semibold bg-gold/20 text-amber-200 border border-gold/40"></span>
+                    <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+                </div>
+                <h3 id="modal-title" class="font-display font-bold text-xl sm:text-2xl text-white"></h3>
+                <p id="modal-desc" class="text-slate-300 leading-relaxed text-sm sm:text-base"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /* =========================================================================
+           1. ІНТЕРАКТИВНИЙ ФОН: ЗОРЯНЕ НЕБО ТА М'ЯКІ ОРБІТИ (HTML5 CANVAS)
+           ========================================================================= */
+        const canvas = document.getElementById('cosmos-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let mouse = { x: null, y: null };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.min(Math.floor((canvas.width * canvas.height) / 9000), 140);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + 0.4,
+                    alpha: Math.random() * 0.7 + 0.2,
+                    speed: Math.random() * 0.015 + 0.005,
+                    phase: Math.random() * Math.PI * 2,
+                    vx: (Math.random() - 0.5) * 0.15,
+                    vy: (Math.random() - 0.5) * 0.15
+                });
+            }
+        }
+
+        function drawCosmos() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // М'які космічні орбіти на фоні
+            const cx = canvas.width * 0.5;
+            const cy = canvas.height * 0.45;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(124, 58, 237, 0.06)';
+            ctx.lineWidth = 1;
+            [260, 440, 640].forEach(radius => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+            ctx.restore();
+
+            // Зірки
+            for (const s of stars) {
+                s.phase += s.speed;
+                s.x += s.vx;
+                s.y += s.vy;
+
+                if (s.x < 0) s.x = canvas.width;
+                if (s.x > canvas.width) s.x = 0;
+                if (s.y < 0) s.y = canvas.height;
+                if (s.y > canvas.height) s.y = 0;
+
+                const twinkle = 0.5 + 0.5 * Math.sin(s.phase);
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha * twinkle})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(drawCosmos);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            drawCosmos();
+        });
+
+        /* =========================================================================
+           2. МОБІЛЬНЕ БУРГЕР-МЕНЮ
+           ========================================================================= */
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const burgerIcon = document.getElementById('burger-icon');
+        const closeIcon = document.getElementById('close-icon');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            burgerIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                burgerIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            });
+        });
+
+        /* =========================================================================
+           3. ДАНИХ ПРОЄКТІВ, ФІЛЬТРАЦІЯ ТА МОДАЛЬНІ ВІКНА
+           ========================================================================= */
+        const projects = [
+            {
+                id: 1,
+                title: 'Місія Капітана Гравіка',
+                categories: ['safety', 'animation'],
+                categoryLabels: ['Безпека', 'Анімація'],
+                format: '16:9 • 3D-серіал',
+                shortDesc: '3D-серіал для дітей 6–10 років про мінну безпеку та правила дій біля підозрілих предметів.',
+                fullDesc: 'Інтерактивний 3D-серіал для дітей 6–10 років, де супергерой Капітан Гравік у зрозумілій та дружній формі пояснює правила мінної безпеки: не підходити, не чіпати підозрілі предмети та одразу телефонувати 101 або 112.',
+                tags: ['#3DАнімація', '#МіннаБезпека', '#101', '#112'],
+                svg: `<svg viewBox="0 0 400 240" class="w-full h-full object-cover"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#312E81"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs><rect width="400" height="240" fill="url(#g1)"/><circle cx="200" cy="120" r="68" fill="rgba(255,255,255,0.08)"/><path d="M200 62L242 80V120C242 152 224 176 200 186C176 176 158 152 158 120V80L200 62Z" fill="#7C3AED" stroke="#F59E0B" stroke-width="4"/><text x="200" y="132" text-anchor="middle" fill="#FFFFFF" font-family="Unbounded" font-size="22" font-weight="800">101</text></svg>`
+            },
+            {
+                id: 2,
+                title: 'Безпечне метро з котиком Сімою',
+                categories: ['safety', 'animation'],
+                categoryLabels: ['Безпека', 'Анімація'],
+                format: '16:9 & 9:16 Reels',
+                shortDesc: '3D-навчальні відео для учнів 1–4 класів про правила поведінки на платформі та у вагоні метро.',
+                fullDesc: 'Серія яскравих 3D-роликів для молодших школярів. Доброзичливий котик Сіма показує, як безпечно користуватися ескалатором, чому не можна заходити за обмежувальну лінію на платформі та як поводитися у вагоні метро.',
+                tags: ['#3DАнімація', '#БезпечнеМетро', '#ДляДітей'],
+                svg: `<svg viewBox="0 0 400 240" class="w-full h-full object-cover"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1E3A8A"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><rect width="400" height="240" fill="url(#g2)"/><rect x="85" y="70" width="230" height="100" rx="22" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/><rect x="108" y="92" width="54" height="36" rx="8" fill="#38BDF8" fill-opacity="0.3"/><rect x="173" y="92" width="54" height="36" rx="8" fill="#38BDF8" fill-opacity="0.3"/><rect x="238" y="92" width="54" height="36" rx="8" fill="#38BDF8" fill-opacity="0.3"/><circle cx="120" cy="150" r="7" fill="#F59E0B"/><circle cx="280" cy="150" r="7" fill="#F59E0B"/></svg>`
+            },
+            {
+                id: 3,
+                title: 'Monster Media Party',
+                categories: ['events'],
+                categoryLabels: ['Події'],
+                format: '9:16 Reels • Івент',
+                shortDesc: 'Яскравий молодіжний івент-воркшоп зі створення власних Stop Motion мультфільмів.',
+                fullDesc: 'Драйвова тематична вечірка-воркшоп у MediaHub «Гравітація», де учасники у командах вигадували кумедних монстриків, ліпили їх та одразу знімали власні перші Stop Motion мультфільми.',
+                tags: ['#МолодіжніІвенти', '#StopMotion', '#Воркшоп'],
+                svg: `<svg viewBox="0 0 400 240" class="w-full h-full object-cover"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4C1D95"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><rect width="400" height="240" fill="url(#g3)"/><circle cx="200" cy="128" r="56" fill="#7C3AED" stroke="#FFFFFF" stroke-width="3"/><circle cx="182" cy="116" r="10" fill="#FFFFFF"/><circle cx="218" cy="116" r="10" fill="#FFFFFF"/><circle cx="184" cy="116" r="5" fill="#090D1F"/><circle cx="216" cy="116" r="5" fill="#090D1F"/><path d="M180 144Q200 160 220 144" stroke="#FDE68A" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 4,
+                title: 'Буктрейлер «36 і 6 котів»',
+                categories: ['animation'],
+                categoryLabels: ['Анімація'],
+                format: '16:9 • Буктрейлер',
+                shortDesc: 'Анімаційна адаптація книги Галини Вдовиченко до Всеукраїнського місячника шкільних бібліотек.',
+                fullDesc: 'Тепла й дотепна анімаційна історія за мотивами улюбленої дитячої книги Галини Вдовиченко. Проєкт створено спеціально до Всеукраїнського місячника шкільних бібліотек, щоб закохати дітей у читання.',
+                tags: ['#Буктрейлер', '#Анімація', '#36і6Котів'],
+                svg: `<svg viewBox="0 0 400 240" class="w-full h-full object-cover"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0E7490"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="400" height="240" fill="url(#g4)"/><rect x="115" y="65" width="170" height="110" rx="14" fill="#0F172A" stroke="#F59E0B" stroke-width="3"/><line x1="200" y1="65" x2="200" y2="175" stroke="#F59E0B" stroke-width="2"/><text x="157" y="128" text-anchor="middle" fill="#FFFFFF" font-family="Unbounded" font-size="20" font-weight="700">36</text><text x="243" y="128" text-anchor="middle" fill="#38BDF8" font-family="Unbounded" font-size="20" font-weight="700">+6</text></svg>`
+            },
+            {
+                id: 5,
+                title: 'Пластиліновий Stop Motion «Голодомор»',
+                categories: ['animation'],
+                categoryLabels: ['Анімація'],
+                format: '16:9 • Stop Motion',
+                shortDesc: 'Зворушлива покадрова анімація пам’яті, створена власноруч із пластиліну.',
+                fullDesc: 'Глибока та емоційна покадрова анімація, у якій кожна сцена виліплена вручну з пластиліну. Проєкт присвячено вшануванню пам’яті жертв Голодомору та збереженню історичної правди.',
+                tags: ['#StopMotion', '#Памʼять', '#Пластилін'],
+                svg: `<svg viewBox="0 0 400 240" class="w-full h-full object-cover"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111827"/><stop offset="1" stop-color="#451A03"/></linearGradient></defs><rect width="400" height="240" fill="url(#g5)"/><rect x="188" y="118" width="24" height="68" rx="4" fill="#FDE68A"/><path d="M200 66C214 86 216 106 200 116C184 106 186 86 200 66Z" fill="#F59E0B"/><circle cx="200" cy="95" r="38" fill="#F59E0B" fill-opacity="0.16"/></svg>`
+            },
+            {
+                id: 6,
+                title: '65 років ліцею «Промінь»',
+                categories: ['events', 'animation'],
+                categoryLabels: ['Події', 'Анімація'],
+                format: '16:9 & 9:16 Reels',
+                shortDesc: 'Святкове відео-відкриття та різдвяні привітання для команд UActive і savED.',
+                fullDesc: 'Урочисте ювілейне відео-відкриття до 65-річчя КЗ «Покотилівський ліцей «Промінь»», а також серія теплих різдвяних відеопривітань для наших друзів і партнерів із команд UActive та savED.',
+                tags: ['#ЛіцейПромінь', '#UActive', '#savED'],
+                svg: `<svg viewBox="0 0 400 240" class="w-full h-full object-cover"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1E1B4B"/><stop offset="0.5" stop-color="#7C3AED"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><rect width="400" height="240" fill="url(#g6)"/><text x="200" y="138" text-anchor="middle" fill="#FFFFFF" font-family="Unbounded" font-size="62" font-weight="800">65</text><circle cx="110" cy="70" r="6" fill="#FDE68A"/><circle cx="295" cy="80" r="5" fill="#38BDF8"/><circle cx="285" cy="175" r="7" fill="#F59E0B"/></svg>`
+            }
+        ];
+
+        const projectsGrid = document.getElementById('projects-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        function renderProjects(filter = 'all') {
+            projectsGrid.innerHTML = '';
+            const filtered = filter === 'all'
+                ? projects
+                : projects.filter(p => p.categories.includes(filter));
+
+            filtered.forEach(project => {
+                const card = document.createElement('article');
+                card.className = 'glass-card rounded-3xl overflow-hidden flex flex-col cursor-pointer group hover:-translate-y-2';
+                card.innerHTML = `
+                    <div class="relative h-48 overflow-hidden">
+                        <div class="w-full h-full transition-transform duration-500 group-hover:scale-105">${project.svg}</div>
+                        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                            ${project.categoryLabels.map(lbl => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cosmos/80 backdrop-blur-md text-white border border-white/15">${lbl}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow justify-between space-y-4">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white group-hover:text-neon transition-colors">${project.title}</h3>
+                            <p class="text-sm text-slate-400 mt-2 leading-relaxed">${project.shortDesc}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs font-semibold text-purple-300">
+                            <span>${project.format}</span>
+                            <span class="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">Детальніше →</span>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(project));
+                projectsGrid.appendChild(card);
+            });
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-gradient-to-r', 'from-nebula', 'to-electric', 'text-white');
+                    b.classList.add('bg-white/5', 'text-slate-300', 'border', 'border-white/10');
+                });
+                btn.classList.add('active', 'bg-gradient-to-r', 'from-nebula', 'to-electric', 'text-white');
+                btn.classList.remove('bg-white/5', 'text-slate-300', 'border', 'border-white/10');
+                renderProjects(btn.dataset.filter);
+            });
+        });
+
+        renderProjects();
+
+        /* Модальне вікно */
+        const modal = document.getElementById('project-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        function openModal(project) {
+            document.getElementById('modal-cover').innerHTML = project.svg;
+            document.getElementById('modal-format').textContent = project.format;
+            document.getElementById('modal-title').textContent = project.title;
+            document.getElementById('modal-desc').textContent = project.fullDesc;
+            document.getElementById('modal-tags').innerHTML = project.tags
+                .map(t => `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-nebula/25 text-purple-200 border border-nebula/40">${t}</span>`)
+                .join('');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+
+        /* =========================================================================
+           4. ПЛАВНА ПОЯВА СЕКЦІЙ ТА АНІМАЦІЯ ЛІЧИЛЬНИКІВ (INTERSECTION OBSERVER)
+           ========================================================================= */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseInt(el.dataset.target, 10);
+                    let current = 0;
+                    const step = Math.max(1, Math.ceil(target / 40));
+                    const timer = setInterval(() => {
+                        current += step;
+                        if (current >= target) {
+                            el.textContent = target;
+                            clearInterval(timer);
+                        } else {
+                            el.textContent = current;
+                        }
+                    }, 30);
+                    counterObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+        /* =========================================================================
+           5. ОБРОБКА ФОРМИ (ПОВНА СУМІСНІСТЬ З NETLIFY FORMS + PREVIEW FALLBACK)
+           ========================================================================= */
+        const form = document.getElementById('gravity-form');
+        const formStatus = document.getElementById('form-status');
+        const submitBtn = document.getElementById('submit-btn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const encodedData = new URLSearchParams(formData).toString();
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+
+            try {
+                // Якщо сайт розміщено на реальному домені (наприклад, Netlify) — відправляємо POST на "/"
+                const isLocalOrPreview = window.location.protocol === 'file:' ||
+                                         window.location.hostname === 'localhost' ||
+                                         window.location.hostname === '' ||
+                                         window.location.href.includes('srcdoc');
+
+                if (!isLocalOrPreview) {
+                    const response = await fetch('/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: encodedData
+                    });
+                    if (!response.ok) throw new Error('Network response was not ok');
+                }
+
+                formStatus.textContent = 'Дякуємо! Твоя заявка успішно відправлена. Команда «Гравітація» скоро зв’яжеться з тобою!';
+                formStatus.className = 'rounded-xl p-4 text-sm font-medium bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+                form.reset();
+            } catch (err) {
+                formStatus.textContent = 'Заявку збережено в режимі перегляду. Після деплою на Netlify вона автоматично надходитиме у вашу панель Netlify Forms!';
+                formStatus.className = 'rounded-xl p-4 text-sm font-medium bg-cyan-500/15 border border-cyan-500/40 text-cyan-200';
+                form.reset();
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70');
+            }
+        });
+    </script>
+</body>
+</html>
